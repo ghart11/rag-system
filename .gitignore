@@ -1,0 +1,20 @@
+# Byte-compiled / virtual environments
+__pycache__/
+.venv/
+venv/
+
+# Python packaging
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+.env
+
+# Editor files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

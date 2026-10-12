@@ -1,0 +1,65 @@
+[
+  {
+    "id": "D001",
+    "document_type": "Sales Proposal",
+    "company": "Northstar Logistics",
+    "title": "Proposal for AI Route Optimization Platform",
+    "metadata": {
+      "customer": "Harbor Foods Distribution",
+      "submitted_by": "Northstar Sales Team",
+      "date": "2026-04-15",
+      "status": "pending"
+    },
+    "body": "Northstar Logistics proposes an AI-powered route optimization platform for Harbor Foods Distribution to reduce delivery costs, improve on-time performance, and lower fuel consumption across its regional distribution network. The solution includes predictive demand forecasting, vehicle load balancing, dynamic route planning, and live driver dispatch alerts. Harbor Foods currently operates 42 delivery routes per week across 8 states and experiences frequent delays due to traffic congestion, inconsistent driver scheduling, and last-minute order changes. Northstar estimates a 17% reduction in miles driven, a 12% reduction in fuel usage, and a 9% improvement in on-time delivery within the first 90 days of deployment. The implementation timeline is 12 weeks, beginning with integration to Harbor's dispatch and ERP systems, followed by driver onboarding and pilot operations in the Midwest region. Our fees are structured as a $22,000 setup cost plus a $4,500 monthly subscription, with performance-based discounts tied to achieved savings thresholds. Northstar will provide training, quarterly optimization reviews, and 24/7 support during the first year. Harbor Foods can evaluate the platform through a 6-week pilot covering 15 routes before committing to a full rollout. The proposal is valid for 60 days and includes a mutual success criteria framework for KPIs such as average delivery time, route completion rate, customer satisfaction, and cost per stop."
+  },
+  {
+    "id": "D002",
+    "document_type": "Employee Handbook Policy",
+    "company": "Summit Grove Health",
+    "title": "Remote Work and Time Off Policy Update",
+    "metadata": {
+      "department": "Human Resources",
+      "effective_date": "2026-05-01",
+      "owner": "HR Director"
+    },
+    "body": "Effective May 1, 2026, Summit Grove Health is updating its remote work and time-off policies to align with operational needs and employee experience goals. Remote work eligibility will be determined by role, department, and business necessity. Employees in eligible roles may work remotely up to three days per week, subject to manager approval and team coverage requirements. All remote employees must maintain a secure workspace, comply with confidentiality standards, and participate in required team meetings. Annual paid time off accrues at 15 days per year for employees with fewer than five years of service and 20 days per year for employees with five or more years of service. Employees may carry over up to 10 unused vacation days into the following calendar year. Personal time off requests must be submitted at least 10 business days in advance unless approved under emergency circumstances. Employees returning from medical leave or parental leave are entitled to continued benefits under company policy and applicable employment law. Summit Grove Health prohibits retaliation against employees who report concerns related to discrimination, workplace safety, or policy noncompliance. Confidential concerns may be reported through the HR hotline, manager escalation, or the anonymous ethics portal. Managers are expected to review staffing plans monthly to ensure fairness and continuity of care across departments. This policy update does not modify at-will status or any existing employment agreement. Questions may be directed to the Human Resources department."
+  },
+  {
+    "id": "D003",
+    "document_type": "Vendor Contract",
+    "company": "Blue Harbor Manufacturing",
+    "title": "Master Services Agreement with Cedar Valley IT",
+    "metadata": {
+      "vendor": "Cedar Valley IT",
+      "contract_value": "$184,000",
+      "start_date": "2026-06-01",
+      "end_date": "2027-05-31"
+    },
+    "body": "Blue Harbor Manufacturing enters into a Master Services Agreement with Cedar Valley IT for managed infrastructure support, cybersecurity monitoring, and endpoint modernization across the company's production, warehouse, and finance environments. Cedar Valley IT will provide 24/7 monitoring, patch management, firewall oversight, endpoint protection, and quarterly security assessments. The services include support for 240 workstations, 35 servers, and a hybrid cloud environment spanning Azure and on-premises infrastructure. Blue Harbor agrees to pay a recurring monthly fee of $15,333.33 for the first 12 months, with annual escalation capped at 3% per year unless otherwise agreed in writing. The contract includes a 30-day termination for convenience clause with fees accrued through the termination date. Cedar Valley IT is required to maintain cyber liability coverage of no less than $2 million and to notify Blue Harbor within 24 hours of any material security incident affecting company data or systems. Blue Harbor retains ownership of all company data and will receive copies of backups upon request within 10 business days. Both parties agree to comply with applicable data privacy laws, including retention obligations and confidentiality requirements. Services will be delivered according to an implementation plan and quarterly review schedule. Any dispute arising in connection with the agreement will first be addressed through good-faith negotiation, followed by mediation in Cook County, Illinois. This agreement is effective as of June 1, 2026, and remains in force until May 31, 2027, unless renewed or terminated earlier under the terms described above."
+  },
+  {
+    "id": "D004",
+    "document_type": "Customer Support Case Report",
+    "company": "Everlane Telecom",
+    "title": "Escalated Customer Complaint and Resolution Summary",
+    "metadata": {
+      "customer_name": "Larkspur Hospitality Group",
+      "ticket_id": "ET-48291",
+      "priority": "high",
+      "status": "resolved"
+    },
+    "body": "On April 8, 2026, Larkspur Hospitality Group submitted a formal complaint regarding repeated service interruptions affecting guest Wi-Fi connectivity at three of its hotel locations. The customer reported downtime of approximately 2 to 4 hours per day during peak check-in periods, negatively impacting guest satisfaction and online booking conversions. Everlane Telecom's support team completed an initial review and determined the issue was caused by inconsistent router firmware updates and an overloaded wireless channel assignment at two sites. A network engineer deployed a corrective configuration, increased bandwidth allocation, and replaced aging access points at the most affected property. The customer was credited $7,500 for one month of service credits and was offered a proactive monitoring package at no charge for 90 days. In follow-up meetings, Larkspur requested a clearer escalation path and stronger service-level guarantees. Everlane agreed to provide a dedicated account manager and a monthly health report for the next three months. The issue was closed on April 24, 2026, after the customer confirmed stable connectivity and positive performance for 14 consecutive days. The incident review noted the importance of proactive firmware management, improved site audits, and better coordination between field technicians and the NOC team. Management recommended updating the ticketing workflow to flag repeat customer-impacting incidents more quickly and requiring post-incident reviews for all high-priority escalations."
+  },
+  {
+    "id": "D005",
+    "document_type": "Internal Operations Memo",
+    "company": "Crestview Capital",
+    "title": "Cybersecurity Incident Response and Compliance Review",
+    "metadata": {
+      "owner": "Chief Risk Officer",
+      "date": "2026-03-26",
+      "classification": "internal confidential"
+    },
+    "body": "Crestview Capital conducted a cybersecurity incident response review following a phishing-related compromise of a limited number of employee mailboxes in February 2026. The attack was contained within 36 minutes after the security operations team identified suspicious forwarding rules and unusual outbound email traffic. No client funds were impacted, and no unauthorized access to the core trading platform was confirmed. However, the event triggered mandatory disclosure requirements under the firm's risk and compliance framework, including notification to the legal and audit teams, review by the internal controls committee, and documentation of all investigative steps. The investigation determined that the compromised accounts had not enabled multi-factor authentication at the time of the event, and several users had not completed annual security awareness training on schedule. Corrective steps included mandatory MFA enrollment, phishing simulation refreshers, a review of mailbox rule policies, and a broader audit of privileged access accounts. Crestview Capital has also initiated a vendor review of email security controls and is evaluating enhanced detection rules to reduce response time for similar phishing campaigns. Senior management emphasized the importance of aligning operational resilience with regulatory expectations and preserving client confidence. The firm plans to report findings to the board risk committee during the next quarterly review and will continue to monitor remediation milestones through the end of Q2 2026."
+  }
+]
