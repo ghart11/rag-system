@@ -1,0 +1,206 @@
+<title>Meridian RAG Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one wide pipeline figure, then a two-column key that maps each step to the code. */
+:root {
+  --bg: #f5f7f8;
+  --panel: #ffffff;
+  --fg: #1b2228;
+  --muted: #5a6670;
+  --line: #c8d0d6;
+  --build: #9a5f12;
+  --query: #1c6a86;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161a; --panel: #192127; --fg: #e2e8ec; --muted: #94a1ab; --line: #34424c;
+    --build: #e0a650; --query: #63b9d8; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161a; --panel: #192127; --fg: #e2e8ec; --muted: #94a1ab; --line: #34424c;
+  --build: #e0a650; --query: #63b9d8; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 20px; padding-block: 40px 56px; display: grid; gap: 32px; }
+header { display: grid; gap: 8px; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 17px; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.9em; }
+.lede { color: var(--muted); }
+
+figure { margin: 0; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.scroll svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--fg); }
+figcaption { color: var(--muted); font-size: 14px; max-width: 80ch; }
+
+/* SVG styling lives here so the drawing follows the theme tokens. */
+.box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.box.model { stroke: var(--fg); stroke-width: 2; }
+.box.future { stroke-dasharray: 6 5; fill: none; }
+.t-title { font-family: var(--font-mono); font-size: 13px; font-weight: 500; fill: var(--fg); }
+.t-sub { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+.t-lane { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; }
+.t-edge { font-family: var(--font-mono); font-size: 11.5px; }
+.e-build { stroke: var(--build); stroke-width: 2; fill: none; }
+.e-query { stroke: var(--query); stroke-width: 2; fill: none; }
+.e-future { stroke: var(--muted); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+.c-build { fill: var(--build); }
+.c-query { fill: var(--query); }
+.c-muted { fill: var(--muted); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { width: 26px; height: 0; border-top: 2px solid; }
+.swatch.build { border-color: var(--build); }
+.swatch.query { border-color: var(--query); }
+.swatch.future { border-top: 2px dashed var(--muted); }
+
+.key { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.key section { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.key h2 { display: flex; align-items: center; gap: 10px; }
+.key h2::before { content: ""; width: 14px; height: 3px; border-radius: 2px; background: var(--dot); }
+.key .build { --dot: var(--build); }
+.key .query { --dot: var(--query); }
+.key .chunk { --dot: var(--fg); }
+ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+li { padding-left: 4px; }
+.ref { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; }
+.note { color: var(--muted); font-size: 14px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">ghart11/rag-system · src/rag.py</div>
+    <h1>How a question finds its answer in the Meridian documents</h1>
+    <p class="lede">The pipeline has two paths. At startup, the five Markdown documents are cut into sections and turned into vectors. For each question, the same model turns the question into a vector and finds the closest sections.</p>
+  </header>
+
+  <figure>
+    <div class="legend" aria-hidden="true">
+      <span><i class="swatch build"></i>At startup (runs once per launch)</span>
+      <span><i class="swatch query"></i>Per question</span>
+      <span><i class="swatch future"></i>Not built yet</span>
+    </div>
+    <div class="scroll">
+      <svg viewBox="0 0 1140 500" role="img" aria-label="RAG pipeline. At startup, five Markdown files are parsed, split at their section headings into 54 chunks, embedded by the all-MiniLM-L6-v2 model, and stored in a FAISS inner-product index. For each question, the same model embeds the question, FAISS returns the top 3 closest chunks, and answer_query joins them into a context string. Sending that context to an LLM is the next step and is not built yet.">
+        <defs>
+          <marker id="ah-build" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="c-build"/></marker>
+          <marker id="ah-query" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="c-query"/></marker>
+          <marker id="ah-future" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="c-muted"/></marker>
+        </defs>
+
+        <!-- Lane labels -->
+        <text x="20" y="50" class="t-lane c-build">AT STARTUP</text>
+        <text x="20" y="378" class="t-lane c-query">PER QUESTION</text>
+
+        <!-- Top row: build path -->
+        <rect x="20" y="66" width="180" height="76" rx="6" class="box"/>
+        <text x="110" y="98" text-anchor="middle" class="t-title">data/docs/*.md</text>
+        <text x="110" y="120" text-anchor="middle" class="t-sub">5 Markdown files</text>
+
+        <rect x="250" y="66" width="180" height="76" rx="6" class="box"/>
+        <text x="340" y="98" text-anchor="middle" class="t-title">parse_markdown_doc…</text>
+        <text x="340" y="120" text-anchor="middle" class="t-sub">front matter → metadata</text>
+
+        <rect x="480" y="66" width="180" height="76" rx="6" class="box"/>
+        <text x="570" y="98" text-anchor="middle" class="t-title">chunk_by_section</text>
+        <text x="570" y="120" text-anchor="middle" class="t-sub">split at ## → 54 chunks</text>
+
+        <!-- Middle row: shared model and index -->
+        <rect x="480" y="226" width="180" height="76" rx="6" class="box model"/>
+        <text x="570" y="258" text-anchor="middle" class="t-title">all-MiniLM-L6-v2</text>
+        <text x="570" y="280" text-anchor="middle" class="t-sub">text → 384-d unit vector</text>
+
+        <rect x="710" y="226" width="180" height="76" rx="6" class="box"/>
+        <text x="800" y="258" text-anchor="middle" class="t-title">faiss.IndexFlatIP</text>
+        <text x="800" y="280" text-anchor="middle" class="t-sub">54 vectors, in memory</text>
+
+        <rect x="940" y="226" width="180" height="76" rx="6" class="box future"/>
+        <text x="1030" y="258" text-anchor="middle" class="t-title c-muted">LLM</text>
+        <text x="1030" y="280" text-anchor="middle" class="t-sub">writes the final answer</text>
+
+        <!-- Bottom row: query path -->
+        <rect x="20" y="394" width="180" height="76" rx="6" class="box"/>
+        <text x="110" y="426" text-anchor="middle" class="t-title">your question</text>
+        <text x="110" y="448" text-anchor="middle" class="t-sub">python app.py "…"</text>
+
+        <rect x="710" y="394" width="180" height="76" rx="6" class="box"/>
+        <text x="800" y="426" text-anchor="middle" class="t-title">top-k chunks</text>
+        <text x="800" y="448" text-anchor="middle" class="t-sub">score · doc id · section</text>
+
+        <rect x="940" y="394" width="180" height="76" rx="6" class="box"/>
+        <text x="1030" y="426" text-anchor="middle" class="t-title">answer_query</text>
+        <text x="1030" y="448" text-anchor="middle" class="t-sub">joins chunks → context</text>
+
+        <!-- Build edges -->
+        <line x1="200" y1="104" x2="248" y2="104" class="e-build" marker-end="url(#ah-build)"/>
+        <text x="224" y="96" text-anchor="middle" class="t-edge c-build">read</text>
+        <line x1="430" y1="104" x2="478" y2="104" class="e-build" marker-end="url(#ah-build)"/>
+        <text x="454" y="96" text-anchor="middle" class="t-edge c-build">body</text>
+        <line x1="570" y1="142" x2="570" y2="224" class="e-build" marker-end="url(#ah-build)"/>
+        <text x="580" y="188" class="t-edge c-build">54 section texts</text>
+        <line x1="660" y1="250" x2="708" y2="250" class="e-build" marker-end="url(#ah-build)"/>
+        <text x="684" y="242" text-anchor="middle" class="t-edge c-build">add</text>
+
+        <!-- Query edges -->
+        <path d="M200,432 H570 V304" class="e-query" marker-end="url(#ah-query)"/>
+        <text x="385" y="424" text-anchor="middle" class="t-edge c-query">encode with the same model</text>
+        <line x1="660" y1="280" x2="708" y2="280" class="e-query" marker-end="url(#ah-query)"/>
+        <text x="684" y="298" text-anchor="middle" class="t-edge c-query">query</text>
+        <line x1="800" y1="302" x2="800" y2="392" class="e-query" marker-end="url(#ah-query)"/>
+        <text x="810" y="344" class="t-edge c-query">inner product</text>
+        <text x="810" y="360" class="t-edge c-query">top_k = 3</text>
+        <line x1="890" y1="432" x2="938" y2="432" class="e-query" marker-end="url(#ah-query)"/>
+        <text x="914" y="424" text-anchor="middle" class="t-edge c-query">text</text>
+
+        <!-- Future edge -->
+        <line x1="1030" y1="394" x2="1030" y2="304" class="e-future" marker-end="url(#ah-future)"/>
+        <text x="1040" y="352" class="t-edge c-muted">prompt</text>
+      </svg>
+    </div>
+    <figcaption>The model in the middle is the hinge: chunks and questions must be embedded by the same model, or their vectors can't be compared. Because every vector is normalized to length 1, FAISS's inner product is the same as cosine similarity. The LLM step is drawn dashed because <code>answer_query</code> currently stops at the context string.</figcaption>
+  </figure>
+
+  <div class="key">
+    <section class="build">
+      <h2>At startup</h2>
+      <ol>
+        <li>Read every <code>.md</code> file in <code>data/docs/</code>, sorted by filename. <span class="ref">rag.py:56</span></li>
+        <li>Split the <code>---</code> front matter into metadata (id, title, document type) and keep the rest as the body. <span class="ref">rag.py:9</span></li>
+        <li>Cut each body at its <code>##</code> headings. Each section becomes one chunk, so a hit points to "Root Cause" rather than the whole postmortem. <span class="ref">rag.py:27</span></li>
+        <li>Embed "title - section + text" for each chunk and add all 54 vectors to a flat FAISS index. <span class="ref">rag.py:77</span></li>
+      </ol>
+    </section>
+
+    <section class="query">
+      <h2>Per question</h2>
+      <ol>
+        <li>Embed the question with the same model and normalization. <span class="ref">rag.py:85</span></li>
+        <li>FAISS compares it against all 54 vectors and returns the 3 highest scores. Change this with <code>--top-k</code>. <span class="ref">app.py:15</span></li>
+        <li>Join the matching chunks into a <code>context</code> string, each labeled with its document ID and section. <span class="ref">rag.py:97</span></li>
+        <li>Next step: send the question and context to an LLM to write the answer.</li>
+      </ol>
+    </section>
+
+    <section class="chunk">
+      <h2>What one chunk holds</h2>
+      <pre>{
+  "document_id": "D005",
+  "title": "Incident Postmortem - Reno …",
+  "document_type": "Incident Postmortem",
+  "source": "05-reno-wms-outage-postmortem.md",
+  "section": "Root Cause",
+  "text": "The direct cause was 312 inventory
+           location records with NULL values…"
+}</pre>
+      <p class="note">A search result is this record plus a <code>score</code> (cosine similarity, at most 1), where higher means closer in meaning.</p>
+    </section>
+  </div>
+</div>

@@ -18,6 +18,24 @@ The documents reference each other on purpose. For example, the outage in D005 a
 
 ## How it works
 
+```mermaid
+flowchart LR
+    subgraph startup["At startup (once per launch)"]
+        A["data/docs/*.md<br/>5 files"] -->|read| B["parse_markdown_document<br/>front matter → metadata"]
+        B -->|body| C["chunk_by_section<br/>split at ## → 54 chunks"]
+    end
+    C -->|54 section texts| M(["all-MiniLM-L6-v2<br/>text → 384-d vector"])
+    M -->|add| I[("faiss.IndexFlatIP<br/>54 vectors")]
+    subgraph query["Per question"]
+        Q["your question"] -->|encode| M
+        I -->|"top_k = 3"| R["top-k chunks<br/>score · doc · section"]
+        R --> X["answer_query<br/>joins chunks → context"]
+    end
+    X -.->|"prompt (not built yet)"| L["LLM"]
+```
+
+A fuller version with notes is in `docs/rag-diagram.html`.
+
 1. Each Markdown file is loaded and split into chunks at its `##` section headings.
 2. Chunks are embedded with `sentence-transformers/all-MiniLM-L6-v2` and stored in an in-memory FAISS index.
 3. A query returns the top-k most similar sections, plus a `context` string ready to pass to an LLM.
