@@ -1,5 +1,4 @@
 import argparse
-import json
 from pathlib import Path
 
 from src.rag import SimpleRAG
@@ -12,15 +11,15 @@ def main():
     parser.add_argument("--demo", action="store_true", help="Run a few example queries")
     args = parser.parse_args()
 
-    data_path = Path(__file__).resolve().parent / "data" / "documents.json"
-    rag = SimpleRAG(data_path, top_k=args.top_k)
+    docs_dir = Path(__file__).resolve().parent / "data" / "docs"
+    rag = SimpleRAG(docs_dir, top_k=args.top_k)
 
     if args.demo:
         demo_queries = [
-            "What was the cause of the Wi-Fi outage at Larkspur Hospitality?",
-            "What cybersecurity actions were taken at Crestview Capital?",
-            "What are the terms of the Blue Harbor IT contract?",
-            "How much can Harbor Foods save with route optimization?",
+            "What caused the Reno warehouse system outage and how much did it cost?",
+            "What is the hotel cap for a trip to San Francisco?",
+            "What price does Meridian pay Kestrel for TrailLite 2 canopy fabric?",
+            "When do TrailLite 2 pre-orders open and what is the MSRP?",
         ]
         for q in demo_queries:
             result = rag.answer_query(q)
@@ -28,7 +27,7 @@ def main():
             print(result["answer"])
             print("\nRelevant documents:")
             for doc in result["sources"]:
-                print(f"- {doc['title']} (score={doc['score']:.4f})")
+                print(f"- {doc['title']} > {doc['section']} (score={doc['score']:.4f})")
         return
 
     if not args.query:
@@ -39,7 +38,7 @@ def main():
     print(result["answer"])
     print("\nRelevant documents:")
     for doc in result["sources"]:
-        print(f"- {doc['title']} (score={doc['score']:.4f})")
+        print(f"- {doc['title']} > {doc['section']} (score={doc['score']:.4f})")
 
 
 if __name__ == "__main__":
